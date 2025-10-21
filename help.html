@@ -1,0 +1,224 @@
+
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Sudoku mit Board-Array</title>
+
+
+<style>
+
+
+
+
+
+  /*creates a nice looking table in my oppinion */
+  body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 50px;
+  }
+
+  table.sudoku {
+    border-collapse: collapse;
+    
+  }
+
+  table.sudoku td {
+    width: 40px;
+    height: 40px;
+    border: 8px solid #999;
+    padding: 0;
+    
+  }
+
+  table.sudoku td:nth-child(3n) {
+    border-right: 10px solid #000;
+  }
+
+  table.sudoku tr:nth-child(3n) td {
+    border-bottom: 10px solid #000;
+  }
+
+  table.sudoku td:first-child {
+    border-left: 10px solid #000;
+  }
+
+  table.sudoku tr:first-child td {
+    border-top: 10px solid #000;
+  }
+
+  table.sudoku input {
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    font-size: 20px;
+    border: none;
+  }
+
+  table.sudoku input:focus {
+    background-color: #a26262;
+    outline: none;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 8px 16px;
+    font-size: 16px;
+  }
+
+</style>
+</head>
+
+
+
+
+
+<body>
+
+<h1>  Sudoku-Feld  </h1>
+
+<table class="sudoku" id="sudokuTable">
+  <tbody></tbody>
+</table>
+
+
+
+
+
+
+
+<script>
+  //creates table threw array 
+const size = 9;
+const table = document.getElementById('sudokuTable').querySelector('tbody');
+
+
+let board = Array.from({length: size}, () => Array(size).fill(''));
+
+
+for (let row = 0; row < size; row++) {
+  const tr = document.createElement('tr');
+  for (let colum = 0; colum < size; colum++) {
+    const td = document.createElement('td');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 1; 
+    input.dataset.row = row;
+    input.dataset.colum = colum;
+
+    
+    input.addEventListener('input', (e) => {
+      const r = e.target.dataset.row;
+      const c = e.target.dataset.colum;
+      const val = e.target.value;
+
+      
+      if (/^[1-9]$/.test(val) || val === '') {
+        board[r][c] = val;
+      } else {
+        e.target.value = ''; 
+        board[r][c] = '';
+      }
+    });
+
+    td.appendChild(input);
+    tr.appendChild(td);
+  }
+  table.appendChild(tr);
+}
+
+
+
+
+
+
+
+function solveSudoku(board) {
+  //returns the solved Sudoku
+    if (solve(board)) {
+        return board;
+    } else {
+        return null;
+    }
+}
+function solve(board) {
+  //tries every possible solution until one of them works
+    for (let row = 0; row < 9; row++) {
+        for (let colum = 0; colum < 9; colum++) {
+            if (board[row][colum] === '') {
+                for (let number = 1; number <= 9; number++) {
+                    if (isValid(board, row, colum, number)) {
+                        board[row][colum] = number.toString();
+
+                        if (solve(board)) {
+                            return true;
+                        } else {
+                            board[row][colum] = '';
+                        }
+                    }
+                }
+                return false;
+            }
+        }
+    }
+    return true;
+}
+function isValid(board, row, colum, number) {
+  //checks if tried solutuion isValid based on the rules of the game
+    for (let i = 0; i < 9; i++) {
+        if (board[row][i] === number.toString() || board[i][colum] === number.toString()) {
+            return false;
+        } else {
+           
+        }
+    }
+
+
+    //checks if each block of 3*3 behaves to the rules of the game 
+    const startRow = Math.floor(row / 3) * 3;
+    const startColum = Math.floor(colum / 3) * 3;
+
+    for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+            if (board[startRow + i][startColum + j] === number.toString()) {
+                return false;
+            } else {
+
+            }
+        }
+    }
+
+    return true;
+}
+function solvedSudoku(board){
+  //fills the table with the solved Sudoku
+  const inputs = document.querySelectorAll('#sudokuTable input');
+  for (let row = 0; row < 9; row++) {
+    for (let colum = 0; colum < 9; colum++) {
+      const index = row * 9 + colum;
+      inputs[index].value = board[row][colum];
+    }
+  }
+}
+
+</script>
+
+
+<button onclick="solveSudoku(board)">
+  solve
+</button>
+
+
+
+<button onclick="solvedSudoku(board)">
+  show solved
+</button>
+
+
+
+</body>
+</html>
